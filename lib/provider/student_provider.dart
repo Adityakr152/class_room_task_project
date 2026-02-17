@@ -2,18 +2,21 @@ import 'package:flutter/material.dart';
 import '../core/database_helper.dart';
 
 class StudentProvider extends ChangeNotifier {
-  List<Map<String, dynamic>> students = [];
-  bool isLoading = false;
-  String errorMessage = "";
+  // ChangeNotifier = kuch change ho toh UI automatically update ho
+  List<Map<String, dynamic>> students = [];// Saare students ki list
+                                            // Map = ek student ka data
+                                             // {id, name, email, ...}
+  bool isLoading = false; // true = spinner dikhao
+  String errorMessage = "";// Error text
 
-  DatabaseHelper dbHelper = DatabaseHelper();
+  DatabaseHelper dbHelper = DatabaseHelper();// DB use karne ke liye
 
   Future<void> loadStudents(int classroomId) async {
     isLoading = true;
     errorMessage = "";
     notifyListeners();
 
-    try {
+    try { // Us classroom ke saare students DB se lao
       students = await dbHelper.getStudentsByClassroom(classroomId);
     } catch (e) {
       errorMessage = "Failed to load students";
@@ -22,9 +25,9 @@ class StudentProvider extends ChangeNotifier {
     isLoading = false;
     notifyListeners();
   }
-
+///addStudent — Student add karo
   Future<bool> addStudent({
-    required int classroomId,
+    required int classroomId,// Kis classroom mein add karo
     required String name,
     required String rollNumber,
     required String email,
@@ -113,14 +116,14 @@ class StudentProvider extends ChangeNotifier {
       return false;
     }
 
-    // Duplicate roll check — apne aap ko exclude karo
+    // Same roll number is classroom mein pehle se hai?
     bool exists = await dbHelper.isRollNumberExists(classroomId, rollNumber, excludeId: id);
     if (exists) {
       errorMessage = "Roll number already exists in this classroom";
       notifyListeners();
       return false;
     }
-
+         ///DB mein save karo
     try {
       await dbHelper.updateStudent(id, {
         "name": name.trim(),
@@ -139,7 +142,7 @@ class StudentProvider extends ChangeNotifier {
       return false;
     }
   }
-
+  ///deleteStudent
   Future<void> deleteStudent(int id, int classroomId) async {
     try {
       await dbHelper.deleteStudent(id);
@@ -152,8 +155,8 @@ class StudentProvider extends ChangeNotifier {
 
   // Attendance increment
   Future<void> markAttendance(Map<String, dynamic> student, int classroomId) async {
-    int currentCount = student["attendanceCount"];
-    int totalDays = student["totalDays"];
+    int currentCount = student["attendanceCount"];//Abhi kitni attendance hai
+    int totalDays = student["totalDays"];// Total kitne din the
 
     // Attendance totalDays se zyada nahi ho sakti
     if (currentCount >= totalDays && totalDays > 0) {
@@ -168,6 +171,7 @@ class StudentProvider extends ChangeNotifier {
 
   // Total days increment
   Future<void> addTotalDay(int classroomId) async {
+    //Us classroom ke saare students ka totalDays + 1
     await dbHelper.incrementTotalDays(classroomId);
     await loadStudents(classroomId);
   }

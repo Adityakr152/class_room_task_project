@@ -248,6 +248,7 @@ class DatabaseHelper {
   }
 
   // Increment total days for all students in classroom
+
   Future<void> incrementTotalDays(int classroomId) async {
     Database database = await initDB();
     await database.rawUpdate(
